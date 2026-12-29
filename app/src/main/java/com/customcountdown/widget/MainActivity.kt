@@ -50,15 +50,11 @@ class MainActivity : Activity() {
             window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS)
             buildInterface()
             uiReady = true
-            requestNotificationPermission()
-
             val prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
-            val running = prefs.getBoolean("running", false)
             val endAt = prefs.getLong("end_at", 0L)
             val remaining = if (running) (endAt - System.currentTimeMillis()).coerceAtLeast(0L)
                 else prefs.getLong("remaining", DEFAULT_DURATION)
             hoursInput.setText((remaining / 3_600_000L).coerceAtLeast(1L).toString())
-            if (running && remaining > 0L) startServiceSafely()
             refresh()
         } catch (error: Exception) {
             uiReady = false
@@ -159,6 +155,10 @@ class MainActivity : Activity() {
         content.addView(reset, fullWidth(54).apply { bottomMargin = dp(18) })
 
         start.setOnClickListener {
+            if (Build.VERSION.SDK_INT >= 33 &&
+                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), NOTIFICATION_PERMISSION_REQUEST)
+            }
             val p = getSharedPreferences(PREFS, MODE_PRIVATE)
             val wasRunning = p.getBoolean("running", false)
             val rem = if (wasRunning)
