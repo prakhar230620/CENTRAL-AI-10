@@ -5,16 +5,16 @@
     android:orientation="vertical"
     android:gravity="center"
     android:padding="12dp"
-    android:background="#20242B">
+    android:background="@drawable/widget_background">
 
     <TextView
         android:id="@+id/widget_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="COUNTDOWN"
-        android:textColor="#B9C2D0"
-        android:textSize="11sp"
-        android:letterSpacing="0.12"
+        android:text="TIMEGLASS  •  COUNTDOWN"
+        android:textColor="#C8D3F5"
+        android:textSize="10sp"
+        android:letterSpacing="0.08"
         android:textStyle="bold" />
 
     <Chronometer
@@ -24,7 +24,7 @@
         android:layout_marginTop="5dp"
         android:format="%s"
         android:textColor="#FFFFFF"
-        android:textSize="30sp"
+        android:textSize="29sp"
         android:textStyle="bold"
         android:fontFamily="monospace" />
 
@@ -33,7 +33,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="3dp"
-        android:text="Tap to edit"
-        android:textColor="#AAB3C0"
+        android:text="Tap to open"
+        android:textColor="#B6C2E5"
         android:textSize="10sp" />
 </LinearLayout>
