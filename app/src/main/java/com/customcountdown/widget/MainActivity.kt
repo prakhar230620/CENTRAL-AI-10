@@ -61,11 +61,12 @@ class MainActivity : Activity() {
             val wasRunning = p.getBoolean("running", false)
             val rem = if (wasRunning)
                 (p.getLong("end_at", 0L) - System.currentTimeMillis()).coerceAtLeast(0L)
-            else p.getLong("remaining", 0L)
+            else p.getLong("remaining", DEFAULT_DURATION)
             val duration = if (rem > 0L) rem else parseHours() * 3_600_000L
             p.edit().putBoolean("running", true)
                 .putLong("end_at", System.currentTimeMillis() + duration)
                 .putLong("remaining", duration).apply()
+            CountdownService.start(this)
             refresh()
         }
 
@@ -75,6 +76,7 @@ class MainActivity : Activity() {
                 (p.getLong("end_at", 0L) - System.currentTimeMillis()).coerceAtLeast(0L)
             else p.getLong("remaining", DEFAULT_DURATION)
             p.edit().putBoolean("running", false).putLong("remaining", rem).apply()
+            CountdownService.stop(this)
             refresh()
         }
 
@@ -82,8 +84,10 @@ class MainActivity : Activity() {
             val duration = parseHours() * 3_600_000L
             prefs.edit().putBoolean("running", false).putLong("remaining", duration)
                 .putLong("end_at", 0L).apply()
+            CountdownService.stop(this)
             refresh()
         }
+        if (running && remaining > 0L) CountdownService.start(this)
         refresh()
     }
 
