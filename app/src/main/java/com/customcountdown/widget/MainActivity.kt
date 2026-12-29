@@ -92,7 +92,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setPadding(dp(12), dp(22), dp(12), dp(22))
-            background = rounded(intArrayOf(Color.rgb(65, 83, 153), Color.rgb(94, 54, 137)), 26)
+            this.background = rounded(intArrayOf(Color.rgb(65, 83, 153), Color.rgb(94, 54, 137)), 26)
         }
         timerCard.addView(text("TIME REMAINING", 11f, Color.rgb(221, 227, 255), true), lp(-1, 28))
         timerText = text("300:00:00", 40f, Color.WHITE, true).apply {
@@ -109,7 +109,7 @@ class MainActivity : Activity() {
         val inputCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(16), dp(16), dp(16))
-            background = rounded(intArrayOf(Color.rgb(43, 49, 82), Color.rgb(36, 38, 69)), 20)
+            this.background = rounded(intArrayOf(Color.rgb(43, 49, 82), Color.rgb(36, 38, 69)), 20)
         }
         inputCard.addView(text("Countdown duration", 16f, Color.WHITE, true), lp(-1, 30))
         inputCard.addView(text("Enter total hours", 12f, Color.rgb(183, 192, 220), false), lp(-1, 25))
@@ -121,7 +121,7 @@ class MainActivity : Activity() {
             inputType = android.text.InputType.TYPE_CLASS_NUMBER
             isSingleLine = true
             setPadding(dp(14), 0, dp(14), 0)
-            background = rounded(intArrayOf(Color.rgb(57, 63, 96)), 12)
+            this.background = rounded(intArrayOf(Color.rgb(57, 63, 96)), 12)
         }
         inputCard.addView(hoursInput, lp(-1, 52))
         content.addView(inputCard, LinearLayout.LayoutParams(-1, -2).apply {
