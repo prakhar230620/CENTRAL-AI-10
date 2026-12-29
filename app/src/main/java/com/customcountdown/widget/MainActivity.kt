@@ -51,6 +51,7 @@ class MainActivity : Activity() {
             buildInterface()
             uiReady = true
             val prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
+            val running = prefs.getBoolean("running", false)
             val endAt = prefs.getLong("end_at", 0L)
             val remaining = if (running) (endAt - System.currentTimeMillis()).coerceAtLeast(0L)
                 else prefs.getLong("remaining", DEFAULT_DURATION)
