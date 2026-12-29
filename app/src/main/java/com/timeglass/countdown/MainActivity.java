@@ -165,7 +165,17 @@ public class MainActivity extends Activity {
     private void startTimer() {
         try {
             hideKeyboard();
-            long left = getRemainingMillis();
+            android.content.SharedPreferences prefs =
+                getSharedPreferences(CountdownNotification.PREFS, MODE_PRIVATE);
+            boolean wasRunning = prefs.getBoolean("running", false);
+            long left;
+            if (wasRunning) {
+                left = Math.max(0L, prefs.getLong("end_at", 0L) - System.currentTimeMillis());
+            } else if (prefs.contains("remaining")) {
+                left = Math.max(0L, prefs.getLong("remaining", 0L));
+            } else {
+                left = parseHours() * 3600000L;
+            }
             if (left <= 0L) left = parseHours() * 3600000L;
 
             long endAt = System.currentTimeMillis() + left;
