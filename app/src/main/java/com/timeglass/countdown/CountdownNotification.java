@@ -46,7 +46,7 @@ public final class CountdownNotification {
                 : new Notification.Builder(context);
 
             Notification notification = builder
-                .setSmallIcon(R.drawable.ic_timeglass)
+                .setSmallIcon(R.drawable.ic_timeglass_notification)
                 .setContentTitle("Timeglass Countdown")
                 .setContentText("Countdown in progress")
                 .setWhen(endAtMillis)
