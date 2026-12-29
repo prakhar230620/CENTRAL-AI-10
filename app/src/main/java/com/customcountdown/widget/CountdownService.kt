@@ -7,6 +7,7 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -43,10 +44,26 @@ class CountdownService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        startForeground(NOTIFICATION_ID, buildNotification(prefs.getLong("end_at", 0L)))
-        handler.removeCallbacks(tick)
-        handler.post(tick)
-        return START_STICKY
+        try {
+            val notification = buildNotification(prefs.getLong("end_at", 0L))
+            if (Build.VERSION.SDK_INT >= 34) {
+                startForeground(
+                    NOTIFICATION_ID,
+                    notification,
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+                )
+            } else {
+                startForeground(NOTIFICATION_ID, notification)
+            }
+            handler.removeCallbacks(tick)
+            handler.post(tick)
+            return START_STICKY
+        } catch (error: Exception) {
+            android.util.Log.e("CustomCountdown", "Unable to start countdown service", error)
+            prefs.edit().putBoolean("running", false).apply()
+            stopSelf()
+            return START_NOT_STICKY
+        }
     }
 
     private fun buildNotification(endAt: Long): Notification {
@@ -54,7 +71,12 @@ class CountdownService : Service() {
             this, 10, Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        return Notification.Builder(this, CHANNEL_ID)
+        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Notification.Builder(this, CHANNEL_ID)
+        } else {
+            Notification.Builder(this)
+        }
+        return builder
             .setSmallIcon(R.drawable.ic_countdown_notification)
             .setContentTitle("Custom Countdown")
             .setContentText("Your countdown is running")
