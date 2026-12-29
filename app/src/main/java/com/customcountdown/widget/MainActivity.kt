@@ -28,30 +28,51 @@ class MainActivity : Activity() {
     private lateinit var hoursInput: EditText
     private lateinit var timerText: TextView
     private lateinit var statusText: TextView
+    private var uiReady = false
     private val handler = Handler(Looper.getMainLooper())
     private val ticker = object : Runnable {
         override fun run() {
-            refresh()
-            handler.postDelayed(this, 1000L)
+            if (!uiReady) return
+            try {
+                refresh()
+            } catch (error: Exception) {
+                android.util.Log.e("CustomCountdown", "Timer display refresh failed", error)
+            }
+            if (uiReady) handler.postDelayed(this, 1000L)
         }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = Color.rgb(12, 17, 35)
-        window.navigationBarColor = Color.rgb(12, 17, 35)
-        window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS)
-        requestNotificationPermission()
-        buildInterface()
+        try {
+            window.statusBarColor = Color.rgb(12, 17, 35)
+            window.navigationBarColor = Color.rgb(12, 17, 35)
+            window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS)
+            buildInterface()
+            uiReady = true
+            requestNotificationPermission()
 
-        val prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
-        val running = prefs.getBoolean("running", false)
-        val endAt = prefs.getLong("end_at", 0L)
-        val remaining = if (running) (endAt - System.currentTimeMillis()).coerceAtLeast(0L)
-            else prefs.getLong("remaining", DEFAULT_DURATION)
-        hoursInput.setText((remaining / 3_600_000L).coerceAtLeast(1L).toString())
-        if (running && remaining > 0L) CountdownService.start(this)
-        refresh()
+            val prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
+            val running = prefs.getBoolean("running", false)
+            val endAt = prefs.getLong("end_at", 0L)
+            val remaining = if (running) (endAt - System.currentTimeMillis()).coerceAtLeast(0L)
+                else prefs.getLong("remaining", DEFAULT_DURATION)
+            hoursInput.setText((remaining / 3_600_000L).coerceAtLeast(1L).toString())
+            if (running && remaining > 0L) startServiceSafely()
+            refresh()
+        } catch (error: Exception) {
+            uiReady = false
+            android.util.Log.e("CustomCountdown", "Activity launch failed", error)
+            val fallback = TextView(this).apply {
+                text = "Custom Countdown\n\nThe timer screen could not load. Please reopen the app.\n\nError: ${error.javaClass.simpleName}"
+                textSize = 17f
+                setTextColor(Color.WHITE)
+                gravity = Gravity.CENTER
+                setPadding(32, 32, 32, 32)
+                setBackgroundColor(Color.rgb(18, 24, 45))
+            }
+            setContentView(fallback)
+        }
     }
 
     private fun buildInterface() {
@@ -147,7 +168,7 @@ class MainActivity : Activity() {
             p.edit().putBoolean("running", true)
                 .putLong("end_at", System.currentTimeMillis() + duration)
                 .putLong("remaining", duration).apply()
-            CountdownService.start(this)
+            startServiceSafely()
             refresh()
         }
 
@@ -194,7 +215,20 @@ class MainActivity : Activity() {
         val seconds = rem / 1000L
         timerText.text = "%02d:%02d:%02d".format(seconds / 3600L, (seconds % 3600L) / 60L, seconds % 60L)
         statusText.text = if (running) "●  COUNTDOWN RUNNING" else if (rem == 0L) "●  COMPLETED" else "●  PAUSED"
-        CountdownWidgetProvider.updateAll(this)
+        try {
+            CountdownWidgetProvider.updateAll(this)
+        } catch (error: Exception) {
+            android.util.Log.e("CustomCountdown", "Home widget refresh failed", error)
+        }
+    }
+
+    private fun startServiceSafely() {
+        try {
+            CountdownService.start(this)
+        } catch (error: Exception) {
+            android.util.Log.e("CustomCountdown", "Countdown service unavailable", error)
+            statusText.text = "●  TIMER RUNNING IN APP"
+        }
     }
 
     private fun parseHours(): Long =
@@ -232,7 +266,7 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         handler.removeCallbacks(ticker)
-        handler.post(ticker)
+        if (uiReady) handler.post(ticker)
     }
 
     override fun onPause() {
