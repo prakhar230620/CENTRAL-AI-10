@@ -1,8 +1,11 @@
-name: Build Android APK
+name: Build uploaded Timeglass Android APK
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main ]
+    paths:
+      - "build-input/**"
+      - ".github/workflows/build-apk.yml"
   workflow_dispatch:
 
 permissions:
@@ -12,27 +15,71 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout uploaded project source
         uses: actions/checkout@v4
 
-      - name: Set up Java
+      - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: "17"
 
-      - name: Set up Gradle
+      - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: "8.9"
 
-      - name: Build debug APK
-        run: gradle --no-daemon :app:assembleDebug
+      - name: Reconstruct and validate the exact uploaded ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat \
+            build-input/timeglass_part_01.txt \
+            build-input/timeglass_part_02.txt \
+            build-input/timeglass_part_02b.txt \
+            build-input/timeglass_part_03a.txt \
+            build-input/timeglass_part_03b.txt \
+            build-input/timeglass_part_04a.txt \
+            build-input/timeglass_part_04b.txt \
+            build-input/timeglass_part_05a.txt \
+            build-input/timeglass_part_05b.txt \
+            build-input/timeglass_part_06a.txt \
+            build-input/timeglass11_00.txt \
+            build-input/timeglass11_01.txt \
+            build-input/timeglass11_02.txt \
+            build-input/timeglass11_03.txt \
+            build-input/timeglass11_04.txt \
+            build-input/timeglass11_05.txt \
+            build-input/timeglass11_06.txt \
+            build-input/timeglass11_07.txt \
+            build-input/timeglass11_08.txt \
+            build-input/timeglass11_09.txt \
+            build-input/timeglass11_10.txt \
+            build-input/timeglass11_11.txt \
+            build-input/timeglass_part_07.txt \
+            > TimeglassCountdown-Android-Project.zip
+          base64 --decode TimeglassCountdown-Android-Project.zip > TimeglassCountdown-Android-Project.decoded.zip
+          mv TimeglassCountdown-Android-Project.decoded.zip TimeglassCountdown-Android-Project.zip
+          unzip -t TimeglassCountdown-Android-Project.zip
+          unzip -q TimeglassCountdown-Android-Project.zip -d .
+          test -f TimeglassCountdown/app/build.gradle.kts
+          test -f TimeglassCountdown/app/src/main/AndroidManifest.xml
+          test -f TimeglassCountdown/app/src/test/java/com/timeglass/countdown/TimerLogicTest.kt
+          echo "Uploaded source archive validated successfully."
 
-      - name: Upload APK
+      - name: Run unit tests and build debug APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd TimeglassCountdown
+          gradle --no-daemon --stacktrace :app:testDebugUnitTest :app:assembleDebug
+          test -s app/build/outputs/apk/debug/app-debug.apk
+          sha256sum app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload verified APK
         uses: actions/upload-artifact@v4
         with:
-          name: custom-countdown-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: timeglass-countdown-native-apk
+          path: TimeglassCountdown/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
