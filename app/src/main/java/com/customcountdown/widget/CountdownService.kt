@@ -55,9 +55,9 @@ class CountdownService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         return Notification.Builder(this, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setSmallIcon(R.drawable.ic_countdown_notification)
             .setContentTitle("Custom Countdown")
-            .setContentText("Countdown running")
+            .setContentText("Your countdown is running")
             .setWhen(endAt)
             .setShowWhen(true)
             .setUsesChronometer(true)
@@ -101,11 +101,8 @@ class CountdownService : Service() {
 
         fun start(context: Context) {
             val intent = Intent(context, CountdownService::class.java)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                context.startForegroundService(intent)
-            } else {
-                context.startService(intent)
-            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.startForegroundService(intent)
+            else context.startService(intent)
         }
 
         fun stop(context: Context) {
