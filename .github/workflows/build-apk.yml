@@ -76,6 +76,28 @@ jobs:
           test -s app/build/outputs/apk/debug/app-debug.apk
           sha256sum app/build/outputs/apk/debug/app-debug.apk
 
+      - name: Install and launch on Android 15 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            set -euo pipefail
+            adb install -r TimeglassCountdown/app/build/outputs/apk/debug/app-debug.apk
+            adb logcat -c
+            adb shell am start -W -n com.timeglass.countdown/.MainActivity
+            sleep 8
+            adb shell pidof com.timeglass.countdown
+            adb logcat -d -s AndroidRuntime:E > /tmp/timeglass-runtime.log
+            if grep -E "FATAL EXCEPTION|Process: com.timeglass.countdown" /tmp/timeglass-runtime.log; then
+              cat /tmp/timeglass-runtime.log
+              exit 1
+            fi
+            echo "Timeglass installed and stayed running on Android API 35 emulator."
+
       - name: Upload verified APK
         uses: actions/upload-artifact@v4
         with:
