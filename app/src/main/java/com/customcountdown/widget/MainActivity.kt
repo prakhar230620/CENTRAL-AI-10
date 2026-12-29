@@ -120,7 +120,7 @@ class MainActivity : Activity() {
             setTextColor(Color.WHITE)
             textSize = 17f
             inputType = android.text.InputType.TYPE_CLASS_NUMBER
-            singleLine = true
+            isSingleLine = true
             setPadding(dp(16), 0, dp(16), 0)
             background = rounded(intArrayOf(Color.argb(90, 255, 255, 255)), 15f, Color.argb(85, 255, 255, 255))
         }
